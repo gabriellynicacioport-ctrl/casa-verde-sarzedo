@@ -35,7 +35,7 @@ document.getElementById('skip').onclick=()=>{skipAll=true;unlock();hero.classLis
 document.getElementById('cue').onclick=()=>document.getElementById('destaques').scrollIntoView();
 if(!window.THREE){document.getElementById('stage').classList.add('no3d');unlock();}
 if(window.THREE){
-  if(!reduce){root.classList.add('locked');scrollTo(0,0);}setTimeout(unlock,9000);
+  unlock();
   const T=THREE,canvas=document.getElementById('c3d'),stage=document.getElementById('stage');
   const r=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
   r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
@@ -91,9 +91,9 @@ if(window.THREE){
   function size(){const w=stage.clientWidth,h=stage.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<0.9?50:38;cam.updateProjectionMatrix();}
   const ro=new ResizeObserver(size);ro.observe(stage);size();
   let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;},{passive:true});
-  const clock=new T.Clock();let t=0,settled=false,running=false;
+  const clock=new T.Clock();let t=0,settled=false,running=false,speed=1;
   function tick(){
-    const dt=Math.min(clock.getDelta(),0.04);if(running)t+=dt;
+    const dt=Math.min(clock.getDelta(),0.04)*(settled?1:speed);if(running)t+=dt;
     let all=true;
     for(const p of pieces){
       if(p.done)continue;
@@ -117,10 +117,15 @@ if(window.THREE){
     requestAnimationFrame(tick);
   }
   reset();
+  const hurry=()=>{if(settled)return;speed=4;start();};
+  addEventListener('scroll',()=>{if(scrollY>10)hurry();},{passive:true});
+  addEventListener('wheel',hurry,{passive:true});
+  addEventListener('touchmove',hurry,{passive:true});
+  addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' ','End'].includes(e.key))hurry();});
   function start(){if(running)return;running=true;clock.getDelta();}
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&document.visibilityState==='visible')setTimeout(start,350);});io.observe(stage);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(start,350);});
-  document.getElementById('replay').onclick=()=>{skipAll=false;reset();running=true;clock.getDelta();};
+  document.getElementById('replay').onclick=()=>{skipAll=false;speed=1;reset();running=true;clock.getDelta();};
   requestAnimationFrame(()=>{hero.classList.remove('intro');tick();});
   setTimeout(start,1500);
 }
