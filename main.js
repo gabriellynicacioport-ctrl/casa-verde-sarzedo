@@ -10,14 +10,14 @@ const tabs=document.getElementById('tabs'),items=document.getElementById('items'
 const cats=Object.keys(menu);
 function show(cat){
   tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===cat));
-  items.innerHTML=menu[cat].map(([n,d,p,img])=>`<article class="item">${img?`<img class="thumb" loading="lazy" src="img/${img}.jpg" alt="${esc(n)}">`:`<div class="thumb" aria-hidden="true">${esc(n[0])}</div>`}<div class="t"><h3>${esc(n)}</h3><p>${esc(d)}</p></div><span class="price">R$ ${p}</span></article>`).join('');
+  items.innerHTML=menu[cat].map(([n,d,p,img])=>`<article class="item">${img?`<img class="thumb" loading="lazy" src="${img}.jpg" alt="${esc(n)}">`:`<div class="thumb" aria-hidden="true">${esc(n[0])}</div>`}<div class="t"><h3>${esc(n)}</h3><p>${esc(d)}</p></div><span class="price">R$ ${p}</span></article>`).join('');
 }
 tabs.innerHTML=cats.map(c=>`<button type="button" role="tab" data-c="${esc(c)}">${esc(c)}</button>`).join('');
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.c)});
 show(cats[0]);
 const jar='<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="25" y="22" width="50" height="12" rx="4" fill="#10241A"/><rect x="20" y="34" width="60" height="54" rx="12" fill="#10241A"/><rect x="30" y="50" width="40" height="22" rx="4" fill="#FF7A3D"/></svg>';
 const prods=document.getElementById('prods');
-prods.innerHTML=shop.map(([n,d,p,img])=>`<article class="prod">${img?`<img class="pimg" loading="lazy" src="img/${img}.jpg" alt="${esc(n)}">`:`<div class="pimg ph">${jar}</div>`}<div class="pb"><h3>${esc(n)}</h3><p>${esc(d)}</p><span class="price">R$ ${p}</span></div></article>`).join('');
+prods.innerHTML=shop.map(([n,d,p,img])=>`<article class="prod">${img?`<img class="pimg" loading="lazy" src="${img}.jpg" alt="${esc(n)}">`:`<div class="pimg ph">${jar}</div>`}<div class="pb"><h3>${esc(n)}</h3><p>${esc(d)}</p><span class="price">R$ ${p}</span></div></article>`).join('');
 const step=()=>prods.querySelector('.prod').offsetWidth+16;
 document.getElementById('prev').onclick=()=>prods.scrollBy({left:-step(),behavior:'smooth'});
 document.getElementById('next').onclick=()=>prods.scrollBy({left:step(),behavior:'smooth'});
